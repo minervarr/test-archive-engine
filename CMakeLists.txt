@@ -45,6 +45,14 @@ endforeach()
 add_executable(arc_md5_base64_test tests/md5_base64_test.cc tests/md5_reference.cc)
 target_link_libraries(arc_md5_base64_test PRIVATE arc_util)
 add_test(NAME arc_md5_base64_test COMMAND arc_md5_base64_test)
+# every accelerated path (AVX2 / AVX-512 / NEON) must equal the scalar one, byte for byte
+add_executable(arc_simd_test tests/simd_test.cc tests/md5_reference.cc)
+target_link_libraries(arc_simd_test PRIVATE arc_util)
+add_test(NAME arc_simd_test COMMAND arc_simd_test)
+# not a test: every accelerated path against the scalar one
+add_executable(arc_simd_bench EXCLUDE_FROM_ALL tests/simd_bench.cc)
+target_link_libraries(arc_simd_bench PRIVATE arc_util)
+target_compile_options(arc_simd_bench PRIVATE -O2)
 # not a test: timing of the optimised md5 against the original
 add_executable(arc_md5_bench EXCLUDE_FROM_ALL tests/md5_bench.cc tests/md5_reference.cc)
 target_link_libraries(arc_md5_bench PRIVATE arc_util)
