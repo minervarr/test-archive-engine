@@ -28,7 +28,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-# Engine modules: the library defaults (util, fs, archive ON; net, tag OFF - they need a curl/TagLib
+# Engine modules: the library defaults (util, fs, archive, tag ON; net OFF - it needs a curl
 # in scope). arc_archive downloads libarchive at configure/build time; pass -DARC_BUILD_ARCHIVE=OFF offline.
 add_subdirectory("${ARC_SRC_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/engine")
 
@@ -40,6 +40,19 @@ foreach(t paths_test walk_test media_index_test list_test)
   set_target_properties(arc_${t} PROPERTIES OUTPUT_NAME ${t})
   add_test(NAME arc_${t} COMMAND arc_${t})
 endforeach()
+
+# arc_tag: FLAC/MP3 tag writer with no third-party code. TagLib (system copy, if present) is only the READER the
+# test uses to check what was written.
+find_path(ARC_TAGLIB_INCLUDE taglib/fileref.h)
+find_library(ARC_TAGLIB_LIB tag)
+if(ARC_TAGLIB_INCLUDE AND ARC_TAGLIB_LIB)
+  add_executable(arc_tag_test tests/tag_test.cc)
+  target_include_directories(arc_tag_test PRIVATE "${ARC_TAGLIB_INCLUDE}" "${ARC_TAGLIB_INCLUDE}/taglib")
+  target_link_libraries(arc_tag_test PRIVATE arc_tag "${ARC_TAGLIB_LIB}")
+  add_test(NAME arc_tag_test COMMAND arc_tag_test)
+else()
+  message(STATUS "test_ArchiveEngine: TagLib not found, arc_tag_test not built")
+endif()
 
 # arc_util: md5 / base64 against the Lean model (lean/), plus the pre-optimisation md5 as an oracle.
 add_executable(arc_md5_base64_test tests/md5_base64_test.cc tests/md5_reference.cc)
