@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.22.1)
 project(archive_engine_android LANGUAGES C CXX)
 
 # Android supplies libarchive for arc_archive (the sibling platform repository src_android_ArchiveEngine).
-include(${CMAKE_CURRENT_SOURCE_DIR}/../../src_android_ArchiveEngine/cmake/ArcAndroidLibarchive.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/ArcAndroidLibarchive.cmake)
 
 set(ARC_BUILD_ARCHIVE ON CACHE BOOL "" FORCE)
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../src_ArchiveEngine ${CMAKE_CURRENT_BINARY_DIR}/core)
