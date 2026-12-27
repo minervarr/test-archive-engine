@@ -41,6 +41,17 @@ foreach(t paths_test walk_test media_index_test list_test)
   add_test(NAME arc_${t} COMMAND arc_${t})
 endforeach()
 
+# arc_json: the JSON DOM; nlohmann/json (system copy, if present) is only the oracle.
+find_path(ARC_NLOHMANN_INCLUDE nlohmann/json.hpp)
+if(ARC_NLOHMANN_INCLUDE AND TARGET arc_json)
+  add_executable(arc_json_test tests/json_test.cc)
+  target_include_directories(arc_json_test PRIVATE "${ARC_NLOHMANN_INCLUDE}")
+  target_link_libraries(arc_json_test PRIVATE arc_json)
+  add_test(NAME arc_json_test COMMAND arc_json_test)
+else()
+  message(STATUS "test_ArchiveEngine: nlohmann/json not found, arc_json_test not built")
+endif()
+
 # arc_tag: FLAC/MP3 tag writer with no third-party code. TagLib (system copy, if present) is only the READER the
 # test uses to check what was written.
 find_path(ARC_TAGLIB_INCLUDE taglib/fileref.h)
